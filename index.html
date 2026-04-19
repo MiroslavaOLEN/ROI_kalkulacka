@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vyplatí se to automatizovat?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --zluta: #ffcc00;
+            --cervena: #e85252;
+            --svetle-modra: #62c4dd;
+            --tmave-modra: #2d4173;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--zluta);
+            color: var(--tmave-modra);
+        }
+        .step-card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .step-number {
+            background-color: #0015ff;
+            color: white;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        .input-accent {
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            padding: 0.5rem;
+            color: var(--svetle-modra);
+        }
+        .input-accent:focus {
+            outline: none;
+            border-color: var(--svetle-modra);
+        }
+        .summary-box {
+            background-color: #0015ff;
+            color: white;
+            border-radius: 1rem;
+        }
+        .secondary-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+        }
+        input[type=range] {
+            accent-color: #0015ff;
+        }
+        .footer-link:hover {
+            color: #0015ff;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-10">
+
+    <div class="max-w-4xl mx-auto px-4">
+        <!-- Hlavička -->
+        <div class="text-center mb-10">
+            <span class="bg-[#0015ff] text-white px-4 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider mb-4 inline-block">Kalkulačka úspor</span>
+            <h1 class="text-4xl md:text-5xl font-extrabold mb-4 tracking-tight">Vyplatí se to automatizovat?</h1>
+            <p class="text-lg opacity-90 font-medium">Spočítejte si, kolik času a peněz ušetříte, když přestanete dělat otravnou práci ručně.</p>
+        </div>
+
+        <!-- Krok 1: Mzda -->
+        <div class="step-card p-6 mb-6">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="step-number">1</div>
+                <h2 class="text-xl font-bold">Vaše hodinová mzda</h2>
+            </div>
+            <div class="flex flex-col md:flex-row items-center gap-6">
+                <input type="range" id="wage-slider" min="100" max="2000" step="10" value="500" class="w-full h-2 bg-gray-200 rounded-lg cursor-pointer">
+                <div class="bg-[#0015ff] text-white font-bold py-2 px-6 rounded-md whitespace-nowrap text-xl shadow-lg">
+                    <span id="wage-display">500</span> Kč/h
+                </div>
+            </div>
+            <p class="text-xs text-gray-500 mt-4 flex items-center gap-1 italic">
+                <i data-lucide="lightbulb" class="w-3 h-3 text-yellow-500"></i> Tip: počítejte se superhrubou mzdou (hrubá × 1,34)
+            </p>
+        </div>
+
+        <!-- Krok 2: Činnosti -->
+        <div class="step-card p-6 mb-6">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="step-number">2</div>
+                <h2 class="text-xl font-bold">Otravné činnosti</h2>
+            </div>
+            
+            <div class="flex gap-2 mb-6">
+                <select id="task-select" class="flex-1 input-accent bg-gray-50 font-medium text-sm">
+                    <option value="" disabled selected>Vyberte z typických činností...</option>
+                    <option value="Skenování_Inboxu|20">Skenování Inboxu (20 min/den)</option>
+                    <option value="Třídění_Složek|15">Třídění do složek (15 min/den)</option>
+                    <option value="Odpovědi_Na_FAQ|30">Odpovědi na FAQ (30 min/den)</option>
+                    <option value="Kopírování_Dat|45">Kopírování dat mezi tabulkami (45 min/den)</option>
+                    <option value="Příprava_Newsletteru|20">Příprava newsletteru (20 min/den)</option>
+                    <option value="Tvorba_Reportů|30">Ruční tvorba reportů (30 min/den)</option>
+                </select>
+                <button id="add-task-btn" class="bg-[#2d4173]/10 text-[#2d4173] px-4 py-2 rounded-md font-bold hover:bg-[#2d4173]/20 flex items-center gap-1 text-sm transition-all">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Přidat
+                </button>
+                <button id="add-custom-btn" class="border border-[#2d4173] text-[#2d4173] px-4 py-2 rounded-md font-bold hover:bg-[#2d4173]/10 flex items-center gap-1 text-sm transition-all">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-[#2d4173]"></i> Vlastní
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="text-gray-400 uppercase text-[10px] tracking-widest text-left">
+                            <th class="pb-2 font-bold">Činnost</th>
+                            <th class="pb-2 font-bold text-center">Interval</th>
+                            <th class="pb-2 font-bold text-center">Hodin</th>
+                            <th class="pb-2 font-bold text-center">Lidí</th>
+                            <th class="pb-2 font-bold"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tasks-body" class="divide-y divide-gray-100">
+                        <!-- Tasks dynamically added -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Krok 3: Náklady -->
+        <div class="step-card p-6 mb-10">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="step-number">3</div>
+                <h2 class="text-xl font-bold">Náklady na nové řešení</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-500 mb-2">Jednorázové náklady (Kč)</label>
+                    <input type="number" id="one-time-cost" value="5000" class="w-full input-accent font-bold text-lg text-[#e85252]">
+                    <p class="text-[10px] text-gray-400 mt-1">Nastavení, licence, konzultace</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-500 mb-2">Měsíční náklady (Kč)</label>
+                    <input type="number" id="monthly-cost" value="500" class="w-full input-accent font-bold text-lg text-[#e85252]">
+                    <p class="text-[10px] text-gray-400 mt-1">Předplatné, údržba</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VÝSLEDKY -->
+        <div class="space-y-6">
+            <div class="summary-box p-8 text-center md:text-left shadow-2xl">
+                <span class="text-[10px] uppercase font-bold tracking-[0.2em] opacity-80">Roční úspora vaší organizace</span>
+                <div class="text-5xl md:text-6xl font-black my-2 text-[#ffcc00]"><span id="total-savings">0</span> Kč</div>
+                <div class="text-lg font-semibold opacity-90 mb-4 text-[#62c4dd]">≈ <span id="monthly-savings">0</span> Kč měsíčně • <span id="hours-yearly">0</span> hodin ročně</div>
+                <div class="inline-block bg-[#ffcc00] text-[#2d4173] text-xs font-black py-2.5 px-6 rounded-md uppercase tracking-wider">
+                    ✓ Čistá úspora po odečtení nákladů: <span id="net-savings">0</span> Kč / rok
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="secondary-card border-b-4 border-[#62c4dd]">
+                    <div class="text-[#2d4173] mb-3"><i data-lucide="clock" class="w-7 h-7"></i></div>
+                    <div class="text-[10px] uppercase font-bold text-gray-500 mb-1">Ušetřený čas</div>
+                    <div class="text-3xl font-black mb-1 text-[#2d4173]"><span id="hours-monthly">0</span> h</div>
+                    <div class="text-[10px] text-gray-400 font-bold uppercase">měsíčně · 21 prac. dní</div>
+                </div>
+                <div class="secondary-card border-b-4 border-[#62c4dd]">
+                    <div class="text-[#2d4173] mb-3"><i data-lucide="trending-up" class="w-7 h-7"></i></div>
+                    <div class="text-[10px] uppercase font-bold text-gray-500 mb-1">Návratnost</div>
+                    <div class="text-3xl font-black mb-1 text-[#2d4173]"><span id="payback-months">0</span> měs.</div>
+                    <div class="text-[10px] text-gray-400 font-bold uppercase">do splacení investice</div>
+                </div>
+                <div class="secondary-card border-b-4 border-[#62c4dd]">
+                    <div class="text-[#2d4173] mb-3"><i data-lucide="zap" class="w-7 h-7"></i></div>
+                    <div class="text-[10px] uppercase font-bold text-gray-500 mb-1">ROI (ROČNĚ)</div>
+                    <div class="text-3xl font-black mb-1 text-[#2d4173]">+<span id="roi-value">0</span> %</div>
+                    <div class="text-[10px] text-gray-400 font-bold uppercase">v 1. roce</div>
+                </div>
+            </div>
+
+            <div class="secondary-card">
+                <span class="bg-[#ffcc00] text-[#2d4173] px-3 py-1 rounded text-[10px] font-black uppercase mb-4 inline-block tracking-widest">Shrnutí pro vedení</span>
+                <h3 class="text-2xl font-black mb-6 text-[#2d4173]">Proč to dává smysl:</h3>
+                <ul class="space-y-4 text-sm font-semibold text-[#2d4173]">
+                    <li class="flex items-start gap-3">
+                        <span class="text-[#62c4dd] font-bold text-xl mt-[-4px]">•</span>
+                        <span>Ušetříme <strong id="summary-hours" class="font-black underline decoration-[#ffcc00] decoration-2">0</strong> hodin ročně, které můžeme věnovat poslání organizace.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="text-[#62c4dd] font-bold text-xl mt-[-4px]">•</span>
+                        <span>Hodnota ušetřeného času: <strong id="summary-value" class="font-black underline decoration-[#ffcc00] decoration-2">0</strong> Kč ročně.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="text-[#62c4dd] font-bold text-xl mt-[-4px]">•</span>
+                        <span>Náklady na automatizaci se vrátí za <strong id="summary-payback" class="font-black underline decoration-[#ffcc00] decoration-2">0</strong> měsíců.</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <footer class="mt-16 border-t border-black/10 pt-10 pb-20 text-center">
+            <p class="text-xs font-bold uppercase tracking-[0.3em] text-[#2d4173] mb-8">Méně papírování, více smysluplné práce. ❤️</p>
+            <div class="flex flex-wrap justify-center gap-x-10 gap-y-4 text-[10px] font-bold uppercase tracking-widest text-[#2d4173]/60">
+                <a href="https://www.linkedin.com/in/miroslava-oleňáková" target="_blank" class="footer-link">Miroslava Oleňáková</a>
+                <a href="https://www.linkedin.com/in/eva-jokes/" target="_blank" class="footer-link">Eva Jokes</a>
+                <a href="https://www.linkedin.com/in/svidrnochova/?locale=cs" target="_blank" class="footer-link">Kateřina Švidrnochová</a>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modal Vlastní činnost -->
+    <div id="custom-modal" class="fixed inset-0 bg-black/60 hidden flex items-center justify-center z-[100] p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl p-8 w-full max-w-sm shadow-2xl border-t-4 border-[#2d4173]">
+            <h3 class="text-xl font-bold mb-6 text-[#2d4173]">Vlastní činnost</h3>
+            <div class="space-y-4">
+                <input type="text" id="custom-task-name" placeholder="Název činnosti" class="w-full input-accent">
+                <input type="number" id="custom-task-mins" placeholder="Minut denně" class="w-full input-accent">
+                <div class="flex gap-3 pt-4">
+                    <button id="cancel-custom" class="flex-1 bg-gray-100 py-3 rounded-md font-bold text-gray-500">Zrušit</button>
+                    <button id="save-custom" class="flex-1 bg-[#2d4173] text-white py-3 rounded-md font-bold">Uložit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentWage = 500;
+        let tasks = JSON.parse(localStorage.getItem('roi_final_tasks')) || [
+            { id: 1, name: "Skenování inboxu", mins: 20, people: 1 }
+        ];
+
+        function init() {
+            lucide.createIcons();
+            
+            document.getElementById('wage-slider').addEventListener('input', (e) => {
+                currentWage = e.target.value;
+                document.getElementById('wage-display').textContent = currentWage;
+                calculate();
+            });
+
+            document.getElementById('add-task-btn').addEventListener('click', () => {
+                const select = document.getElementById('task-select');
+                if (select.value) {
+                    const [name, mins] = select.value.split('|');
+                    tasks.push({ id: Date.now(), name: name.replace(/_/g, ' '), mins: parseInt(mins), people: 1 });
+                    updateTable();
+                    calculate();
+                }
+            });
+
+            document.getElementById('add-custom-btn').addEventListener('click', () => {
+                document.getElementById('custom-modal').classList.remove('hidden');
+            });
+
+            document.getElementById('cancel-custom').addEventListener('click', () => {
+                document.getElementById('custom-modal').classList.add('hidden');
+            });
+
+            document.getElementById('save-custom').addEventListener('click', () => {
+                const name = document.getElementById('custom-task-name').value;
+                const mins = document.getElementById('custom-task-mins').value;
+                if (name && mins) {
+                    tasks.push({ id: Date.now(), name: name, mins: parseInt(mins), people: 1 });
+                    updateTable();
+                    calculate();
+                    document.getElementById('custom-modal').classList.add('hidden');
+                    document.getElementById('custom-task-name').value = '';
+                    document.getElementById('custom-task-mins').value = '';
+                }
+            });
+
+            document.getElementById('one-time-cost').addEventListener('input', calculate);
+            document.getElementById('monthly-cost').addEventListener('input', calculate);
+
+            updateTable();
+            calculate();
+        }
+
+        function updateTable() {
+            const body = document.getElementById('tasks-body');
+            body.innerHTML = '';
+            
+            tasks.forEach(task => {
+                const row = document.createElement('tr');
+                row.className = "hover:bg-gray-50 transition-colors";
+                row.innerHTML = `
+                    <td class="py-4 font-bold text-[#2d4173]">${task.name}</td>
+                    <td class="py-4 text-center">
+                        <span class="bg-[#2d4173]/10 text-[#2d4173] px-2 py-1 rounded text-[9px] font-black uppercase">Denně</span>
+                    </td>
+                    <td class="py-4 text-center">
+                        <input type="number" step="0.01" value="${(task.mins/60).toFixed(2)}" class="w-16 text-center input-accent py-1 font-bold" onchange="updateTaskMins(${task.id}, this.value)">
+                    </td>
+                    <td class="py-4 text-center">
+                        <input type="number" value="${task.people}" class="w-12 text-center input-accent py-1 font-bold" onchange="updateTaskPeople(${task.id}, this.value)">
+                    </td>
+                    <td class="py-4 text-right">
+                        <button onclick="removeTask(${task.id})" class="text-gray-300 hover:text-[#e85252] transition-colors p-2">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                `;
+                body.appendChild(row);
+            });
+            lucide.createIcons();
+            localStorage.setItem('roi_final_tasks', JSON.stringify(tasks));
+        }
+
+        function updateTaskMins(id, val) {
+            const task = tasks.find(t => t.id === id);
+            if (task) task.mins = parseFloat(val) * 60;
+            calculate();
+        }
+
+        function updateTaskPeople(id, val) {
+            const task = tasks.find(t => t.id === id);
+            if (task) task.people = parseInt(val);
+            calculate();
+        }
+
+        function removeTask(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            updateTable();
+            calculate();
+        }
+
+        function calculate() {
+            let dailyMins = 0;
+            tasks.forEach(t => { dailyMins += t.mins * t.people; });
+
+            const monthlyHours = (dailyMins / 60) * 21; 
+            const annualHours = monthlyHours * 12;
+
+            // 80% efektivita automatizace
+            const savedHoursYear = annualHours * 0.8;
+            const savedHoursMonth = monthlyHours * 0.8;
+            
+            const grossSavingsYear = savedHoursYear * currentWage;
+            const grossSavingsMonth = savedHoursMonth * currentWage;
+
+            const oneTime = parseFloat(document.getElementById('one-time-cost').value || 0);
+            const monthlyCost = parseFloat(document.getElementById('monthly-cost').value || 0);
+            const annualCostTotal = oneTime + (monthlyCost * 12);
+            
+            const netSavingsYear = grossSavingsYear - annualCostTotal;
+
+            const paybackMonths = (grossSavingsMonth - monthlyCost) > 0 ? (oneTime / (grossSavingsMonth - monthlyCost)).toFixed(1) : "∞";
+            const roi = annualCostTotal > 0 ? ((netSavingsYear / annualCostTotal) * 100).toFixed(0) : 100;
+
+            document.getElementById('total-savings').textContent = Math.round(grossSavingsYear).toLocaleString();
+            document.getElementById('monthly-savings').textContent = Math.round(grossSavingsMonth).toLocaleString();
+            document.getElementById('hours-yearly').textContent = Math.round(savedHoursYear);
+            document.getElementById('net-savings').textContent = Math.round(netSavingsYear).toLocaleString();
+            
+            document.getElementById('hours-monthly').textContent = Math.round(savedHoursMonth);
+            document.getElementById('payback-months').textContent = paybackMonths;
+            document.getElementById('roi-value').textContent = roi;
+
+            document.getElementById('summary-hours').textContent = Math.round(savedHoursYear);
+            document.getElementById('summary-value').textContent = Math.round(grossSavingsYear).toLocaleString();
+            document.getElementById('summary-payback').textContent = paybackMonths === "∞" ? "v nedohlednu" : paybackMonths;
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
